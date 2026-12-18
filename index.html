@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QalaRent · Rent in Kazakhstan</title>
+  <script>
+    const app = new URL("./dashboard/index.html", window.location.href);
+    app.search = window.location.search;
+    app.hash = window.location.hash;
+    window.location.replace(app.href);
+  </script>
+</head>
+<body>
+  <a href="./dashboard/index.html">Open QalaRent</a>
+  <a href="./reports/Final_Report.pdf">Read the project report</a>
+</body>
+</html>

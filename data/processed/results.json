@@ -1,0 +1,323 @@
+{
+  "profile": {
+    "rows": 357,
+    "columns": 10,
+    "keys": 357,
+    "missing_raw_targets": 0,
+    "flagged": 48,
+    "removed": 0,
+    "study_rows": 324,
+    "update_rows": 33,
+    "legacy_names": 42,
+    "comma_indices": 15,
+    "raw_types": {
+      "month": "object",
+      "city": "object",
+      "index_name": "object",
+      "index_raw": "object",
+      "index_cell": "object",
+      "file": "object",
+      "price_name": "object",
+      "price_raw": "int64",
+      "price_cell": "object",
+      "_merge": "category"
+    }
+  },
+  "sensitivity": {
+    "main_rows": 252,
+    "full_period_gap_pp": 20.37037037037037,
+    "without_flagged_gap_pp": 13.242630385487528,
+    "main_period_flags": 40,
+    "main_period_peaks": [
+      {
+        "city": "Almaty",
+        "month_number": 4,
+        "month_name": "April",
+        "rises": 5,
+        "years": 7,
+        "median_change": 0.3002,
+        "rise_pct": 71.42857142857143
+      },
+      {
+        "city": "Almaty",
+        "month_number": 8,
+        "month_name": "August",
+        "rises": 5,
+        "years": 7,
+        "median_change": 1.7,
+        "rise_pct": 71.42857142857143
+      },
+      {
+        "city": "Almaty",
+        "month_number": 9,
+        "month_name": "September",
+        "rises": 5,
+        "years": 7,
+        "median_change": 1.6,
+        "rise_pct": 71.42857142857143
+      },
+      {
+        "city": "Almaty",
+        "month_number": 10,
+        "month_name": "October",
+        "rises": 5,
+        "years": 7,
+        "median_change": 1.6,
+        "rise_pct": 71.42857142857143
+      },
+      {
+        "city": "Astana",
+        "month_number": 1,
+        "month_name": "January",
+        "rises": 5,
+        "years": 7,
+        "median_change": 3.175,
+        "rise_pct": 71.42857142857143
+      },
+      {
+        "city": "Astana",
+        "month_number": 9,
+        "month_name": "September",
+        "rises": 5,
+        "years": 7,
+        "median_change": 1.8,
+        "rise_pct": 71.42857142857143
+      },
+      {
+        "city": "Shymkent",
+        "month_number": 10,
+        "month_name": "October",
+        "rises": 7,
+        "years": 7,
+        "median_change": 1.6655,
+        "rise_pct": 100.0
+      }
+    ],
+    "full_period_peaks": [
+      {
+        "city": "Almaty",
+        "month_number": 8,
+        "month_name": "August",
+        "rises": 6,
+        "years": 9,
+        "median_change": 1.5,
+        "rise_pct": 66.66666666666667
+      },
+      {
+        "city": "Astana",
+        "month_number": 9,
+        "month_name": "September",
+        "rises": 7,
+        "years": 9,
+        "median_change": 1.8,
+        "rise_pct": 77.77777777777777
+      },
+      {
+        "city": "Shymkent",
+        "month_number": 8,
+        "month_name": "August",
+        "rises": 8,
+        "years": 9,
+        "median_change": 1.5004,
+        "rise_pct": 88.88888888888889
+      },
+      {
+        "city": "Shymkent",
+        "month_number": 10,
+        "month_name": "October",
+        "rises": 8,
+        "years": 9,
+        "median_change": 1.0664,
+        "rise_pct": 88.88888888888889
+      }
+    ]
+  },
+  "tests": {
+    "season": {
+      "gap_pp": 16.666666666666668,
+      "p": 0.0546875,
+      "p_holm": 0.109375,
+      "ci": [
+        0.9523809523809531,
+        30.000000000000004
+      ],
+      "by_year": {
+        "2019": 6.666666666666667,
+        "2020": -23.333333333333332,
+        "2021": 33.333333333333336,
+        "2022": 13.333333333333334,
+        "2023": 16.666666666666668,
+        "2024": 40.0,
+        "2025": 30.0
+      },
+      "by_city": {
+        "Almaty": [
+          71.42857142857143,
+          51.42857142857142
+        ],
+        "Astana": [
+          57.14285714285714,
+          37.142857142857146
+        ],
+        "Shymkent": [
+          78.57142857142857,
+          68.57142857142857
+        ]
+      }
+    },
+    "cities": {
+      "q": 2.1538461538461537,
+      "p": 0.388453718209393,
+      "p_holm": 0.388453718209393,
+      "kendall_w": 0.15384615384615383,
+      "median_by_city": {
+        "Almaty": 1.1,
+        "Astana": 0.0,
+        "Shymkent": 0.83275
+      }
+    }
+  },
+  "models": {
+    "test_n": 72,
+    "positive_in_test": 51,
+    "base_class": 0,
+    "regression": {
+      "mae": 1.2415909095698712,
+      "rmse": 1.6924768237287406,
+      "r2": 0.12099919085825173
+    },
+    "regression_baseline": {
+      "mae": 1.5555555555555556,
+      "rmse": 2.073175235129813,
+      "r2": -0.31891205879636986
+    },
+    "classification": {
+      "accuracy": 0.6111111111111112,
+      "balanced_accuracy": 0.5434173669467788,
+      "precision": 0.7346938775510204,
+      "recall": 0.7058823529411765,
+      "f1": 0.72,
+      "roc_auc": 0.5359477124183007,
+      "confusion": [
+        [
+          8,
+          13
+        ],
+        [
+          15,
+          36
+        ]
+      ]
+    },
+    "classification_baseline": {
+      "accuracy": 0.2916666666666667,
+      "balanced_accuracy": 0.5,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "roc_auc": 0.5,
+      "confusion": [
+        [
+          21,
+          0
+        ],
+        [
+          51,
+          0
+        ]
+      ]
+    },
+    "always_rise": {
+      "accuracy": 0.7083333333333334,
+      "balanced_accuracy": 0.5,
+      "precision": 0.7083333333333334,
+      "recall": 1.0,
+      "f1": 0.8292682926829268,
+      "roc_auc": 0.5,
+      "confusion": [
+        [
+          0,
+          21
+        ],
+        [
+          0,
+          51
+        ]
+      ]
+    },
+    "train_n": 180,
+    "ridge_alpha": 100.0,
+    "logistic_c": 10.0,
+    "ridge_cv_mae": 2.4771796835710505,
+    "logistic_cv_f1": 0.505754341912534,
+    "update": {
+      "test_n": 33,
+      "positive_in_test": 18,
+      "base_class": 0,
+      "regression": {
+        "mae": 1.581707831566303,
+        "rmse": 1.9491841360453976,
+        "r2": 0.0943230898891887
+      },
+      "regression_baseline": {
+        "mae": 1.7030303030303031,
+        "rmse": 2.19448344166858,
+        "r2": -0.14797432776751407
+      },
+      "classification": {
+        "accuracy": 0.48484848484848486,
+        "balanced_accuracy": 0.46111111111111114,
+        "precision": 0.52,
+        "recall": 0.7222222222222222,
+        "f1": 0.6046511627906976,
+        "roc_auc": 0.4703703703703703,
+        "confusion": [
+          [
+            3,
+            12
+          ],
+          [
+            5,
+            13
+          ]
+        ]
+      },
+      "classification_baseline": {
+        "accuracy": 0.45454545454545453,
+        "balanced_accuracy": 0.5,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "roc_auc": 0.5,
+        "confusion": [
+          [
+            15,
+            0
+          ],
+          [
+            18,
+            0
+          ]
+        ]
+      },
+      "always_rise": {
+        "accuracy": 0.5454545454545454,
+        "balanced_accuracy": 0.5,
+        "precision": 0.5454545454545454,
+        "recall": 1.0,
+        "f1": 0.7058823529411765,
+        "roc_auc": 0.5,
+        "confusion": [
+          [
+            0,
+            15
+          ],
+          [
+            0,
+            18
+          ]
+        ]
+      }
+    }
+  }
+}

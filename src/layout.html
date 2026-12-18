@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QalaRent · Kazakhstan rental market</title>
+  <link rel="stylesheet" href="assets/lucide.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="plotly.min.js" defer></script>
+  <script src="study.js" defer></script>
+  <script src="charts.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="shell head">
+    <a href="#overview" class="brand" aria-label="QalaRent home"><span class="symbol"><i></i><i></i><i></i></span>Qala<span>Rent</span></a>
+    <nav id="appNav" aria-label="Rent tools">
+      <a href="#overview">Overview</a>
+      <a href="#calendar">Rent calendar</a>
+      <a href="#planner">Move planner</a>
+    </nav>
+    <nav id="studyNav" aria-label="Project sections" hidden>
+      <a href="#research">Data</a>
+      <a href="#calculations">Calculations</a>
+      <a href="#charts">Charts</a>
+      <a href="#tests">Tests</a>
+      <a href="#models">Models</a>
+    </nav>
+    <div class="actions">
+      <a id="toProject" class="btn border" href="#research"><i class="icon-file-text"></i>Project</a>
+      <a id="backToApp" class="btn border" href="#overview" hidden>← Back to app</a>
+      <a id="report" class="btn primary" href="../reports/Final_Report.pdf" target="_blank" rel="noopener" hidden><i class="icon-file-text"></i>Report<span>PDF</span></a>
+    </div>
+  </div>
+</header>
+<noscript>Enable JavaScript to use QalaRent or open the <a href="../reports/Final_Report.pdf">project report</a>.</noscript>
+<main class="shell">
+  <section id="overview" class="screen">
+    <div class="heading">
+      <div><h1>How much is rent?</h1><p id="rentIntro">Compare the monthly cost of the same flat in three cities.</p></div>
+      <label class="select date"><i class="icon-calendar-days"></i><select id="snapshot" aria-label="Month used for rent estimates"></select></label>
+    </div>
+    <section class="cities" id="cityCards" aria-label="Choose a city for the calculator"></section>
+    <div class="market-grid">
+      <article class="panel trends">
+        <div class="row"><h2>Rent over time</h2>
+          <div class="segmented" id="range" aria-label="Chart range" role="group">
+            <button data-range="12">1Y</button><button data-range="36">3Y</button><button data-range="60">5Y</button><button data-range="0">All</button>
+          </div>
+        </div>
+        <div class="row legend-row"><div class="legend" id="legend"></div><small id="chartUnits"></small></div>
+        <div id="trend" role="img" aria-label="Estimated monthly rent in tenge for the selected flat size"></div>
+        <p id="trendNote" class="insight"></p>
+      </article>
+      <article class="panel calculator">
+        <h2><i class="icon-calculator"></i>Rent calculator</h2>
+        <div class="quick">
+          <label>City<span class="select"><select id="quickCity" data-field="city"></select></span></label>
+          <label>Size (m²)<span class="stepper"><button type="button" id="smaller" aria-label="Smaller flat"><i class="icon-minus"></i></button><input aria-label="Flat size in square metres" data-field="area" type="number" id="quickArea" min="10" max="300" required><button type="button" id="larger" aria-label="Larger flat"><i class="icon-plus"></i></button></span></label>
+        </div>
+        <input aria-label="Adjust flat size in square metres" data-field="area" id="areaSlider" type="range" min="10" max="300">
+        <div class="estimate">
+          <span>Estimated rent per month</span>
+          <strong id="quickEstimate" aria-live="polite"></strong>
+          <small id="quickSummary"></small>
+        </div>
+        <a class="btn primary block" href="#planner" id="openPlan">Plan my move</a>
+      </article>
+    </div>
+    <div class="next-step panel row">
+      <div><h2>When are you moving?</h2><p>See which months often had a rent increase in <span id="selectedCity"></span>.</p></div>
+      <a class="btn border" href="#calendar"><i class="icon-calendar-days"></i>Check rent calendar</a>
+    </div>
+  </section>
+  <section id="calendar" class="screen" hidden>
+    <div class="heading">
+      <div><h1>When does rent go up?</h1><p>Choose a city and the month you plan to move.</p></div>
+      <label class="select"><select data-field="city" id="rentCity" aria-label="Choose a city"></select></label>
+    </div>
+    <div class="calendar-page">
+      <article class="panel month-picker">
+        <h2 id="monthQuestion"></h2>
+        <p>Each month shows how often rent went up from the month before.</p>
+        <div id="moveMonths" role="group" aria-label="Choose a move month"></div>
+        <p class="fine">Based on seven full years, 2019–2025. A longer blue bar means rent went up more often.</p>
+      </article>
+      <article class="panel move-advice">
+        <img id="monthImage" alt="">
+        <div aria-live="polite"><h2 id="monthTitle"></h2>
+          <p id="monthHistory"></p>
+          <p class="insight" id="moveTip"></p>
+        </div>
+        <a class="btn primary block" id="calendarPlan" href="#planner">Plan my move</a>
+      </article>
+    </div>
+  </section>
+  <section id="planner" class="screen" hidden>
+    <div class="heading"><div><h1>Move planner</h1><p>See what you need on day one and how much you will pay each month.</p></div>
+      <button id="printPlan" class="btn primary"><i class="icon-printer"></i>Print or save PDF</button>
+    </div>
+    <div class="plan-grid">
+      <section class="panel inputs">
+        <div class="row"><h2>Your move</h2><button class="link" id="reset">Reset</button></div>
+        <form id="planForm">
+          <label>City<span class="select"><select id="planCity" data-field="city"></select></span></label>
+          <label>Move month<span class="select"><select id="moveMonth" data-field="month"></select></span></label>
+          <label>Flat size (m²)<input type="number" id="size" data-field="area" min="10" max="300" step="1" required></label>
+          <label>Monthly budget (₸)<input type="number" id="budget" data-field="budget" min="1" max="100000000" step="1" required></label>
+          <label>Deposit<span class="select"><select data-field="deposit" id="deposit"><option value="0">None</option><option value="0.5">Half a month</option><option value="1">One month</option><option value="2">Two months</option></select></span></label>
+          <label>People sharing<span class="select"><select data-field="people" id="people"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></span></label>
+          <label class="full">Monthly rent in a listing (₸) <small>Optional</small>
+            <input id="offer" type="number" min="1" max="100000000" step="1" placeholder="Use the city average" data-field="offer">
+          </label>
+        </form>
+        <p class="fine">Enter amounts for the whole flat. We split costs equally between everyone.</p>
+      </section>
+      <article class="panel totals">
+        <div class="row"><h2>Monthly rent</h2><span id="planLabel"></span></div>
+        <div id="planResult" aria-live="polite"></div>
+        <button class="btn border" id="savePlan"><i class="icon-plus"></i>Add to comparison</button>
+        <p id="saveInfo" aria-live="polite" class="fine">Keep up to four options while this page is open.</p>
+      </article>
+    </div>
+    <p id="formError" role="alert" hidden></p>
+    <section class="panel saved" id="saved" hidden>
+      <div class="row"><h2>Compare your options</h2><button id="clearSaved" class="link">Clear all</button></div>
+      <div id="shortlist"></div>
+      <p id="choice" class="insight"></p>
+      <p class="fine">Open an option to restore its inputs. The PDF shows the active plan. Reloading the page clears this list.</p>
+    </section>
+    <div id="planDetails">
+      <article class="panel"><div class="row"><h2>Same size, three cities</h2><span class="muted" id="compareLabel"></span></div>
+        <div id="comparison"></div><p class="fine">These are city averages. The price of a flat depends on the area and its condition.</p>
+      </article>
+      <article class="panel"><h2 id="timingTitle"></h2><p id="timing"></p>
+        <p class="insight" id="newEvidence"></p>
+      </article>
+    </div>
+    <p class="fine plan-source">Source · Bureau of National Statistics of Kazakhstan. The move month shows past rent changes. The estimate uses prices from Overview. Allow extra for utilities, fees and moving.</p>
+  </section>
+  <section id="research" class="screen" hidden>
+    <div class="heading"><div><h1>$question</h1><p>Almaty, Astana and Shymkent · Main study from 2019 to 2025</p></div>
+      <a class="btn border" href="../data/processed/rent_monthly.csv" download><i class="icon-download"></i>Download data CSV</a>
+    </div>
+    <article class="panel study">
+      <h2>Can a renter use past prices to plan a move?</h2>
+      <p>We counted how often rent rose in each month. Then we tested two patterns and checked if models could predict the next change.</p>
+      <p class="byline">$team<br>$group · Introduction to Data Science</p>
+    </article>
+    <div class="pair">
+      <article class="panel"><h2>Source and scope</h2>
+        <p>One row is one city in one month. The Bureau of National Statistics of Kazakhstan publishes average asking rent per m² and a monthly index. An index above 100 means a rise.</p>
+        <p>Our $releases releases include 324 rows for 2017–2025 and 33 more for January–November 2026. The main comparison uses $study rows from seven complete years.</p>
+        <a href="$source" target="_blank" rel="noopener">Official housing tables</a> · <a href="../data/raw/manifest.csv" download>Source links and checksums</a>
+      </article>
+      <article class="panel"><h2>Data quality</h2>
+        <p>$total rows before and after cleaning. We found $missing missing rent or index values and $duplicates repeated city-month keys. We matched $renamed older capital names to Astana and converted decimal commas.</p>
+        <p>We used 2017–2025 city quartiles to flag $flagged unusual changes across all years. We kept these real observations. Removing the 40 flagged study rows reduced the seasonal gap from 16.7 to 13.2 points.</p>
+      </article>
+    </div>
+    <article class="panel trace">
+      <div class="row"><h2>Check a number in the original file</h2>
+        <div class="filters">
+          <label class="select compact"><select id="traceCity" aria-label="City to check"></select></label>
+          <label class="select compact"><select id="traceDate" aria-label="Release to check"></select></label>
+        </div>
+      </div>
+      <div id="sourceCells" aria-live="polite"></div>
+      <a id="original" download>Download the original release</a>
+      <p class="fine">The part before ! is the sheet name. The part after it is the cell. Some older files are in RAR archives.</p>
+    </article>
+    <div class="next-project"><a href="#calculations" class="btn primary">See the calculations →</a></div>
+  </section>
+  <section id="calculations" class="screen" hidden>
+    <div class="heading"><div><h1>How we calculated rent changes</h1><p>Choose a city and month to check the counts and the median.</p></div>
+      <a class="btn border" href="../data/processed/seasonal_calendar.csv" download><i class="icon-download"></i>Calendar CSV · 2019–25</a>
+    </div>
+    <article class="panel calendar" id="calendarStudy">
+      <div class="row"><h2>How often did rent rise?</h2>
+        <label class="select compact"><select aria-label="Seasonal study period" id="period"></select></label>
+      </div>
+      <p>Each cell counts the years when rent went up from the previous month.</p>
+      <div id="calendarGrid" aria-label="Monthly rent increases" class="heat"></div>
+      <div class="row heatkey"><span>Choose a cell to see the yearly changes.</span><div>Fewer rises<i></i><i></i><i></i><i></i><i></i>More rises</div></div>
+      <div class="detail" id="detail" aria-live="polite"></div>
+      <div id="yearStrip"></div>
+      <div class="calculation" id="riseMath"></div>
+    </article>
+    <article class="panel math-demo">
+      <h2>From a source cell to a rent estimate</h2>
+      <p>The example below uses the city and month selected above. Change the year to check another release.</p>
+      <div class="math-fields">
+        <label>Year<span class="select"><select id="exampleYear"></select></span></label>
+        <label>Area (m²)<input id="exampleArea" type="number" min="10" max="300" step="1" value="45" required></label>
+      </div>
+      <div id="example" aria-live="polite"></div>
+      <a id="exampleSource" download></a>
+    </article>
+    <div class="next-project"><a href="#charts" class="btn primary">Explore the charts →</a></div>
+  </section>
+  <section id="charts" class="screen" hidden>
+    <div class="heading"><div><h1>Exploring rent changes</h1><p>Six views of the same 252 city-months from 2019 to 2025.</p></div>
+      <a class="btn border" href="../data/processed/descriptive_statistics.csv" download><i class="icon-download"></i>Summary CSV</a>
+    </div>
+    <div class="pair plots">
+      <figure class="panel"><h3>Prices rose over the full period</h3><img src="../reports/figures/01_rent_levels.png" alt="Monthly asking rent in all three cities"><figcaption>Each city ended 2025 above its January 2019 price. The lines also show short falls.</figcaption></figure>
+      <figure class="panel"><h3>Several months can share the lead</h3><img src="../reports/figures/02_rise_frequency.png" alt="Count of years with an increase by city and month"><figcaption>Shymkent had seven October rises. Almaty had four leading months and Astana had two. Choose Calculations to inspect a cell.</figcaption></figure>
+      <figure class="panel"><h3>Most changes were small</h3><img src="../reports/figures/03_change_distribution.png" alt="Histogram of monthly rent changes"><figcaption>$zeros of $study observations showed no change. A few sharp rises pull the mean up.</figcaption></figure>
+      <figure class="panel"><h3>Typical changes by city</h3><img src="../reports/figures/04_city_spread.png" alt="City box plots"><figcaption>Shymkent had the largest median monthly change at 0.8%. Almaty had the biggest single rise.</figcaption></figure>
+      <figure class="panel"><h3>Did rises continue?</h3><img src="../reports/figures/05_lag_scatter.png" alt="Changes in two consecutive months"><figcaption>The rank correlation was $lag. Last month’s change gave a weak signal about the next one.</figcaption></figure>
+      <figure class="panel"><h3>Did higher rents rise faster?</h3><img src="../reports/figures/06_correlation.png" alt="Spearman correlations"><figcaption>Rent level and monthly change had a rank correlation of $level. The price level alone told us little about a rise.</figcaption></figure>
+    </div>
+    <div class="next-project"><a href="#tests" class="btn primary">Check the two tests →</a></div>
+  </section>
+  <section id="tests" class="screen" hidden>
+    <div class="heading"><div><h1>Two statistical tests</h1><p>We used whole years to keep the three cities together. We checked both results at the 5% level.</p></div></div>
+    <div id="testCards" class="pair"></div>
+    <article class="panel math-demo">
+      <h2>How we found the seasonal gap</h2>
+      <p>For each city and year we compared the share of rises in August and September with the share in the other ten months. Each city and each year had equal weight.</p>
+      <div id="gapBreakdown"></div>
+    </article>
+    <div class="next-project"><a href="#models" class="btn primary">Compare model results →</a></div>
+  </section>
+  <section id="models" class="screen" hidden>
+    <div class="heading"><div><h1>Could we predict the next change?</h1><p>Regression estimates the size of a change. Classification checks if rent will rise.</p></div>
+      <a href="../data/processed/results.json" class="btn border" download><i class="icon-download"></i>All results JSON</a>
+    </div>
+    <article class="panel evidence"><h3>Two models, two test periods</h3>
+      <p>We trained both models on 2019–2023. Each prediction uses the city, calendar and earlier monthly data. We kept both models fixed for the new releases.</p>
+      <div id="metrics"></div>
+      <a href="../data/processed/test_predictions.csv" download>2024–2025 predictions</a> · <a href="../data/processed/update_predictions.csv" download>2026 predictions</a>
+    </article>
+    <div class="pair plots">
+      <figure class="panel"><h3>Errors in change size</h3><img src="../reports/figures/07_regression_residuals.png" alt="Ridge residuals"><figcaption>Ridge missed a rise in Astana in December 2024 by 4.92 percentage points. The calculator uses observed rates.</figcaption></figure>
+      <figure class="panel"><h3>Errors in direction</h3><img src="../reports/figures/08_confusion_matrix.png" alt="Logistic prediction results"><figcaption>The model found 36 rises, missed 15 and gave 13 false alerts in 2024–2025. It struggled to rank months by risk.</figcaption></figure>
+    </div>
+    <article class="panel takeaway"><h2>What renters can do</h2>
+      <ol><li>Check the calendar early. Several months can share first place.</li>
+        <li>Use the latest listings to check your budget. In October 2026 rent fell in Shymkent after seven October rises.</li>
+        <li>Compare each offer with a flat of the same size. Include the deposit in your first payment.</li></ol>
+      <a href="#planner" class="btn primary">Try the move planner</a>
+    </article>
+  </section>
+</main>
+<footer><div class="shell row"><span>QalaRent<span id="groupLabel" hidden> · $group</span></span><a href="$source" target="_blank" rel="noopener">Bureau of National Statistics of Kazakhstan</a></div></footer>
+<script type="application/json" id="rent-data">$payload</script>
+</body>
+</html>
