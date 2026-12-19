@@ -143,20 +143,17 @@ def cover_and_contents(r, core, peaks, model, tests):
     _, lead = month_summary(peaks, "Shymkent")
     test = tests["season"]
     r.page("SUMMARY", "Abstract")
-    r.p("This project asks when rent usually rises in Almaty, Astana and Shymkent. The results are for "
-        "people who are planning a move and want to know when to check rental listings. The main analysis uses "
-        f"{len(core)} city-month rows from 2019 to 2025. The Bureau of National Statistics of Kazakhstan provides "
-        "the asking rent per square metre and a monthly rent index. We also kept two earlier years to check how "
-        "the answer changes over time. We used 33 more rows from 2026 for a separate test.")
-    r.p("The Python analysis checks dates, city names, missing values, repeated keys and unusual changes. "
-        "It compares the share of rent rises and the median change for each calendar month. "
-        "It uses two tests that compare results within years. Two models are tested on later months to see "
-        "how well they predict the size and direction of the next change.")
+    r.p("The aim of this project is to find the months when rent rises most often in Almaty, Astana and Shymkent. "
+        "This can help people plan their move and budget. The dataset comes from the Bureau of National "
+        f"Statistics of Kazakhstan. The main study uses {len(core)} rows from 2019 to 2025. Each row contains "
+        "the rent per square metre and the monthly rent index for one city. Data from 2017–2018 and 2026 help check the results.")
+    r.p("The analysis uses Python to clean the data, count rent increases and calculate the median change in each month. "
+        "Two statistical tests check the patterns. Regression and classification models are tested on later dates.")
     r.p(f"October had a rise in {lead} years in Shymkent. Almaty and Astana had more than one month at the top. "
         f"The overall August and September gap was {test['gap_pp']:+.1f} percentage points, with adjusted p = "
         f"{test['p_holm']:.3f}. The Ridge model had a mean absolute error of {model['regression']['mae']:.2f} points. "
-        "The rise classifier had weak ability to rank months by risk. Use the calendar to plan when to "
-        "start looking, and compare fresh listings before choosing a home.")
+        "The classification model gave weak results. The rent calendar can help people decide when to start "
+        "looking, and the planner helps them compare real offers.")
     r.p("Keywords · rent, monthly change, seasonality, Kazakhstan, time-based validation", r.small)
 
     r.page("NAVIGATION", "Contents")
@@ -188,11 +185,9 @@ def data_chapters(r, clean, core, profile):
     r.p("1. How many years had a rise in each month, and how large was the median change?<br/>"
         "2. Was a rise more common in August and September, and did typical change size vary by city?<br/>"
         "3. Could data already known at the end of a month help predict the next published change?")
-    r.sub("What counts as useful")
-    r.p("A reader should be able to pick a city, see the highest rise frequency and compare it with other "
-        "months. The same person should be able to see how large a change usually was. For the prediction "
-        "task, the models are useful only if their test scores improve on a simple rule and their errors are "
-        "small enough to support a real choice.")
+    r.sub("Expected result")
+    r.p("The calendar should show when rent rose most often in each city and how large the changes were. "
+        "The models should be compared with simple rules before they are used to make decisions.")
     r.p("One city in one month is the unit of analysis. A rise means the official index is above 100. "
         "The two model targets are the monthly percentage change and the yes-or-no rise flag. The scope is "
         "the city rental market for housing with basic facilities. The source has no flat-level records for "
@@ -219,12 +214,11 @@ def data_chapters(r, clean, core, profile):
         "categories and reference periods, so the import checks the rent heading and the previous-month column.")
 
     r.page("CHAPTER 3", "Cleaning and quality")
-    r.p("The extraction gives the columns English names and keeps the original text and cell addresses. "
-        "It maps Astana and the Nur-Sultan spellings to one city key before joining the rent level and index. "
-        "Then it converts the month to a date on the first day and parses the two numeric fields.")
-    r.p("The join checks for one rent level and one index per key. An extra key, a missing value or an invalid "
-        "number stops the build for review. Filling in a missing index could create a false rise or false zero. "
-        "No target values needed a fill or a deleted row.")
+    r.p("The code gives columns English names and keeps the original Excel cell addresses. It changes Nur-Sultan "
+        "to Astana before joining the price and index tables. It also converts dates and numbers to a common format.")
+    r.p("Each city and month must have one rent level and one index. The code checks for missing, repeated "
+        "or invalid values. Filling a missing index could create a false increase. "
+        "All target values were available, so every row was kept.")
     r.table("Table 2. Checks before and after cleaning", ["Check", "Joined import", "Clean data"], [
         ("Rows", profile["rows"], len(clean)),
         ("Unique city-month keys", profile["keys"], profile["keys"]),
@@ -310,12 +304,12 @@ def exploration(r, core, peaks):
              "The chart describes patterns in the pooled rows. A correlation can come from common timing or other "
              "factors, so it cannot show a cause.", 206)
     r.page("CHAPTER 5  /  4 OF 4", "How we chose the charts")
-    r.sub("Matplotlib for checking a single month")
+    r.sub("Matplotlib")
     r.p("A line is useful for the long trend. In Figure 1 we set dates on the horizontal axis and "
         "tenge per square metre on the vertical axis. Matplotlib lets us keep the same colour for "
         "each city and control the exact time range. It is also useful for a quick check. We can draw "
         "a line at zero in Figure 7 and look for points far from that line.")
-    r.sub("Seaborn for groups and patterns")
+    r.sub("Seaborn")
     r.p("A long line can hide a repeated pattern. Finding every October on a line chart and counting "
         "the rises takes time. For Figure 2 we first made a table of three cities and twelve months. "
         "Seaborn colours each cell by its share of rises. We wrote the actual counts inside the cells, "
@@ -323,7 +317,7 @@ def exploration(r, core, peaks):
     r.p("For the box plots in Figure 4, Seaborn takes a city name and a change column. It finds the "
         "middle half of each group and marks points outside the whiskers. We use Matplotlib to add "
         "a line at zero. This makes a small drop easier to see.")
-    r.sub("Plotly for the live demo")
+    r.sub("Plotly")
     r.p("On Overview, select 1Y and hover over a point to check the monthly estimate for the chosen flat size. "
         "A printed page cannot show every value at once, so the report keeps the full seven-year figure "
         "and the dashboard lets a renter choose a time range.")
@@ -372,7 +366,7 @@ def test_chapter(r, core, clean, tests):
     r.p(f"The median of those seven annual medians was {typical}. The Friedman statistic was "
         f"Q = {cities['q']:.2f}, with adjusted p = {cities['p_holm']:.3f}. Kendall's W, a measure between "
         f"0 and 1, was {cities['kendall_w']:.2f}. The study gives limited evidence of a stable city order for the size of a move.")
-    r.sub("Do the choices change the story?")
+    r.sub("Checking the results")
     remaining = core.loc[~core["iqr_flag"]]
     history = clean[clean.year <= END]
     longer = peak_months(seasonal_table(history))
@@ -401,7 +395,7 @@ def model_chapter(r, model, outcomes):
         ("Validation", "2021, 2022, 2023", "One year at a time. Each fold trains only on earlier years."),
         ("Test set", "2024–2025", f"{model['test_n']} city-months used after selecting settings."),
     ], [.25, .28, .47], "src/models.py, fit_and_score")
-    r.sub("What the model can see")
+    r.sub("Model inputs")
     r.p("The inputs are city, the calendar position, the last published rent level, the last monthly change "
         "and the mean of the last three changes. The prediction uses past values as they become available. "
         "For example, the model can use a published April value to predict May during the test. The model "
@@ -410,11 +404,11 @@ def model_chapter(r, model, outcomes):
     r.p("The current month index, current level, current rise flag and any future value stay outside the "
         "inputs. The pipeline fits the encoding and scaling using training rows in each fold. We keep all "
         "cities from each month on the same side of a split.")
-    r.sub("Small search for settings")
+    r.sub("Model settings")
     r.p(f"Ridge tried four penalty values. The lowest validation MAE was {model['ridge_cv_mae']:.2f} points "
         f"at alpha = {model['ridge_alpha']:g}. Logistic regression tried four values of C. "
         f"Its best mean validation F1 was {model['logistic_cv_f1']:.2f} at C = {model['logistic_c']:g}. "
-        "The goal was a short, easy-to-check model search.")
+        "Both settings were selected using validation data.")
 
     r.page("CHAPTER 7  /  2 OF 3", "How large will the change be?")
     r.table("Table 8. Regression scores on the test set", ["Rule", "MAE (pp)", "RMSE (pp)", "R²"], [
@@ -462,12 +456,12 @@ def final_chapter(r, clean, core, peaks, tests, model):
         "August–September gap and limited statistical evidence for a stable shared pattern.")
     r.p("The tests give little evidence that one city usually has larger changes. Ridge improved on "
         "the no-change rule in both periods. The classifier missed many rises and gave false alerts.")
-    r.sub("Four actions for renters")
+    r.sub("Recommendations for renters")
     r.p("1. Start checking Shymkent listings before October if the move date is flexible.<br/>"
         "2. Use Rent calendar to check the month you plan to move. See Project for the full counts.<br/>"
         "3. Compare actual asking rents by area and size when setting a budget.<br/>"
         "4. Treat the model scores as practice estimates and check fresh listings before deciding.")
-    r.sub("Limits in the source and design")
+    r.sub("Limitations")
     r.p("The series uses a sample of asking prices and city averages. An individual renter may pay a "
         "different amount. The data lack district, room count, lease details and renter demand. They also "
         "lack a direct measure of the start of the school term or a count of the listings in each row.")
@@ -500,10 +494,10 @@ def final_chapter(r, clean, core, peaks, tests, model):
     r.p("We used ChatGPT to find official releases, write and run Python code, build the dashboard, "
         "create the city illustrations and draft the report. The figures and scores come from the saved "
         "monthly tables. Our team chose the question and the three cities.")
-    r.sub("Team roles for review and presentation")
-    r.p(f"<b>{TEAM[0]}</b> · Explain the problem, trace a price to its source and check the data cleaning.<br/>"
-        f"<b>{TEAM[1]}</b> · Check the rise counts, show the calendar and explain both tests.<br/>"
-        f"<b>{TEAM[2]}</b> · Compare model errors, test two offers in the planner and discuss the next pilot.")
+    r.sub("Presentation roles")
+    r.p(f"<b>{TEAM[0]}</b> — Topic, data and cleaning.<br/>"
+        f"<b>{TEAM[1]}</b> — Seasonal analysis, graphs and statistical tests.<br/>"
+        f"<b>{TEAM[2]}</b> — Models and move planner demonstration.")
 
 
 def supplementary(r, model, core, clean):
@@ -602,10 +596,10 @@ def supplementary(r, model, core, clean):
         "440,000 KZT at the start. At 230,000 KZT with no deposit, they need 230,000 KZT. "
         "The second option needs 210,000 less up front and costs 10,000 more each month. "
         "The first deposit may be returned.")
-    r.sub("A pilot with a university housing office")
-    r.p("Ask students to compare two offers with and without the planner. Measure time and errors in "
-        "the total due at move-in. If it helps, test a paid monthly city report for housing offices. "
-        "The free calculator stays open to students. Demand and willingness to pay still need testing.")
+    r.sub("Future plans")
+    r.p("A university housing office could test QalaRent with students. The test could measure how long students "
+        "take to compare offers and how often they make mistakes. A paid monthly report for housing offices is "
+        "a possible business idea. It still needs to be tested with real users.")
 
     r.page("APPENDIX  /  COURSE REQUIREMENTS", "Submission checklist")
     checks = {
